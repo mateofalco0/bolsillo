@@ -7,7 +7,7 @@ export type Recurring = { id:string; name:string; amount:number; currency:Curren
 export type Split = { id:string; name:string; person:string; amount:number; currency:Currency; settled:boolean };
 export type Reminder = { id:string; name:string; amount:number; currency:Currency; start:string; end:string; paid:boolean };
 export type Data = { transactions:Tx[]; goals:Goal[]; wishes:Wish[]; recurring:Recurring[]; splits:Split[]; reminders:Reminder[]; rules:Record<string,string>; budget:number; budgetMode:'fixed'|'income'; currency:Currency; pin?:string; updatedAt:number };
-export const emptyData=():Data=>({transactions:[],goals:[],wishes:[],recurring:[],splits:[],reminders:[],rules:{},budget:50000,budgetMode:'fixed',currency:'UYU',updatedAt:Date.now()});
+export const emptyData=():Data=>({transactions:[],goals:[],wishes:[],recurring:[],splits:[],reminders:[],rules:{},budget:0,budgetMode:'fixed',currency:'UYU',updatedAt:Date.now()});
 export const categories=['Comida','Supermercado','Transporte','Hogar','Salud','Compras','Entretenimiento','Viajes','Servicios','Educación','Otros'];
 export const colors:Record<string,string>={Comida:'#f2ae69',Supermercado:'#a3d990',Transporte:'#90b8f1',Hogar:'#c9a9f8',Salud:'#f29ca3',Compras:'#f4cc72',Entretenimiento:'#9dd4d8',Viajes:'#b7bbff',Servicios:'#cbd0d3',Educación:'#a1d8ba',Otros:'#b1b9b6'};
 export const uid=()=>crypto.randomUUID();

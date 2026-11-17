@@ -37,3 +37,10 @@
   .page-heading .btn{font-size:11px;padding:10px 12px}
   .heading-actions .btn{font-size:0}
 }
+
+.budget-mode-info{margin:16px 0;padding:15px;border-radius:10px;background:#f2f8ed;border:1px solid #e2efda}
+.budget-mode-info strong{display:block;font-size:12px;color:#355d3d}
+.budget-mode-info p{font-size:11px;color:#6d856e;margin:6px 0 11px}
+.budget-mode-info .btn{min-height:34px;padding:8px 11px}
+.pin-help{margin:13px 0 2px!important;font-size:11px!important;color:#778b7a!important}
+.segmented{flex-wrap:wrap}
