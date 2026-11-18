@@ -1,4 +1,4 @@
-const CACHE = 'bolsillo-shell-v5';
+const CACHE = 'bolsillo-shell-v9';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

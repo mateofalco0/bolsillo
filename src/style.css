@@ -44,3 +44,35 @@
 .budget-mode-info .btn{min-height:34px;padding:8px 11px}
 .pin-help{margin:13px 0 2px!important;font-size:11px!important;color:#778b7a!important}
 .segmented{flex-wrap:wrap}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin:0 0 19px;background:#eaf0e9;border-radius:11px}
+.auth-tabs button{border:0;background:transparent;border-radius:8px;padding:10px 8px;color:#758779;font-size:12px;font-weight:800}
+.auth-tabs button.active{background:#fff;color:#294d31;box-shadow:0 2px 8px #1d3a2212}
+.auth-help{color:#728579;font-size:11px;line-height:1.5;margin:7px 0 14px}
+.form-success{background:#eaf6e7;border:1px solid #d5eaca;border-radius:8px;color:#3f7442;padding:11px;font-size:11px;line-height:1.5}
+.vault-recovery .setup-note{margin-bottom:14px}
+.backup-label{display:block;margin-top:17px;color:#506b55;font-size:11px;font-weight:800}
+.backup-label input{display:block;max-width:100%;margin-top:8px;font-size:11px;font-weight:500}
+.budget-save-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.budget-discard{border:0;background:transparent;color:#6b826d;font-size:12px;font-weight:800;padding:8px}
+.budget-unsaved{color:#a16b33;font-size:11px!important;margin:9px 0 0}
+.currency-budget-grid,.currency-summary-grid,.insights-currency-grid,.global-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px;margin:17px 0 25px}
+.currency-budget-grid .budget-card{min-height:235px}
+.currency-budget-grid .budget-number{font-size:clamp(30px,3.2vw,45px);overflow-wrap:anywhere}
+.budget-daily{border-top:1px solid #365444;margin-top:18px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#bedac3}
+.budget-daily strong{color:#d5faad;font-size:16px}.budget-daily span{font-size:10px}
+.currency-summary{border:1px solid #e7ede7;border-radius:14px;padding:19px;background:#fff}
+.currency-summary>div:not(.eyebrow){display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:11px;color:#748479}
+.currency-summary strong{color:#2c3a30;font-size:12px}.currency-summary .currency-saved strong{color:#458c5a}.currency-summary .currency-invested strong{color:#397da2}
+.insights-categories{margin-top:17px}.insights-categories>p{font-size:11px;margin:8px 0 20px}
+.global-section-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 14px}.global-section-heading h2{font-size:21px}
+.global-grid{margin-top:0}.global-currency-card h3{font-size:14px;margin:0;color:#607669}.global-balance{font-family:Manrope,sans-serif;font-size:clamp(24px,2.8vw,34px);font-weight:800;letter-spacing:-.05em;margin:7px 0 18px;overflow-wrap:anywhere}
+.global-note{font-size:11px;color:#849187;margin-top:4px}
+.budget-fields{display:grid;gap:10px}.budget-field-card{border:1px solid #edf0eb;border-radius:11px;padding:13px;background:#fbfcfa}.budget-field-card .field{margin:0 0 10px}
+.import-currency-help{font-size:11px;color:#829187;margin:-9px 0 14px}.all-months-button{border:1px solid #dfe9db;border-radius:8px;background:#fff;color:#547552;padding:8px 11px;font-size:11px;font-weight:800}.all-months-button.active{background:#eaf6df}
+.transaction-actions{display:flex;align-items:center;gap:2px}.row-edit{border:0;background:transparent;color:#8aa79a;padding:5px;display:grid;place-items:center;border-radius:6px}.row-edit:hover{background:#edf5ee;color:#3b7950}
+.kind-pill.investment{background:#e6f2fa;color:#397da2}.investment-amount{color:#397da2!important}.investment-hint{font-size:11px;color:#397da2;background:#eef7fc;border-radius:8px;padding:10px;margin:8px 0}
+@media(max-width:850px){.mobile-bottom-nav{grid-template-columns:repeat(6,1fr)}.mobile-bottom-nav button.mobile-add{width:42px;height:42px}}
+@media(max-width:650px){.currency-budget-grid,.currency-summary-grid,.insights-currency-grid,.global-grid{grid-template-columns:1fr;gap:12px}.transaction-row{gap:7px}.transaction-actions{gap:0}.transaction-actions button{padding:3px}.global-section-heading{align-items:start}.global-section-heading h2{font-size:18px}}
+.preview-row{grid-template-columns:80px minmax(150px,1fr) 110px 130px 70px 95px}
+@media(max-width:650px){.preview-row{grid-template-columns:75px minmax(0,1fr) 75px}.preview-row select:nth-of-type(3){grid-column:2}.preview-row b{grid-column:3;grid-row:1}}
+.category-currency{display:flex;align-items:center;gap:8px;margin:0 0 17px;color:#718777;font-size:11px;font-weight:800}.category-currency select{border:1px solid #dfe9dc;border-radius:7px;background:#fff;color:#31553a;padding:6px 9px;font-size:11px;font-weight:800}
