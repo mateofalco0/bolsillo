@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}
+{"rewrites":[{"source":"/global","destination":"/index.html"},{"source":"/movimientos","destination":"/index.html"},{"source":"/importar","destination":"/index.html"},{"source":"/planes","destination":"/index.html"},{"source":"/estadisticas","destination":"/index.html"},{"source":"/asistente","destination":"/index.html"},{"source":"/configuracion","destination":"/index.html"}]}

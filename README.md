@@ -1,79 +1,61 @@
-# Bolsillo
+# Finanzas
 
-App web de finanzas personales en español. Funciona en el navegador y se puede desplegar como sitio estático en Vercel.
-
-## Instalar en el celular
-
-Bolsillo es una PWA: después de abrirla una vez, guarda la interfaz para usarla sin conexión. En iPhone, abrir la URL publicada en Safari y elegir **Compartir → Agregar a pantalla de inicio**. En Android, usar **Instalar app** desde el menú del navegador cuando esté disponible. La instalación desde otro dispositivo requiere HTTPS, por ejemplo la URL de Vercel; `localhost` solo cuenta como origen seguro en el dispositivo donde se abre.
+Web adaptable al celular para registrar gastos, ingresos, ahorros e inversiones en UYU, USD y EUR. La interfaz se publica en Vercel; las funciones `/api/finanzas` hacen el acceso a Supabase del lado del servidor.
 
 ## Levantar con Docker
 
-Desde este directorio:
+1. Crear `.env` a partir de `.env.example` y completar la URL y la clave **publishable** de Supabase. Si ya tenías un `.env` anterior, renombrar las variables quitando el prefijo `VITE_`.
+2. Ejecutar `docker compose up -d --build` y abrir `http://localhost:3000`.
 
-```bash
-docker compose up -d
+Docker levanta la web y un servicio API sin puerto público. Si cambiás `.env`, reiniciá con `docker compose up -d --force-recreate`; si cambiás el código, reconstruí con `--build`.
+
+## Configurar Supabase
+
+1. En [Supabase](https://supabase.com/dashboard), crear un proyecto.
+2. En **Connect**, copiar **Project URL** y **Publishable key** (`sb_publishable_...`). La clave publishable se guarda en el servidor de Finanzas. No usar `sb_secret_...` ni `service_role`.
+3. En **SQL Editor → New query**, ejecutar [`supabase/schema.sql`](supabase/schema.sql). La tabla `vaults` guarda solo texto cifrado y tiene RLS por usuario.
+4. En **Authentication → URL Configuration**, poner la URL de producción como **Site URL** y agregar esa URL y su ruta de recuperación a **Redirect URLs**. Para desarrollo, agregar `http://localhost:3000/**`. La recuperación vuelve a `/?recovery=1`.
+5. Configurar SMTP propio si Supabase no envía confirmaciones o recuperaciones a tus usuarios.
+
+`.env` local:
+
+```env
+SUPABASE_URL=https://TU_PROYECTO.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_TU_CLAVE
 ```
 
-Abrir **http://localhost:3000**. Sin configurar Supabase solo está disponible **Explorar demo local**; esa demo no guarda datos. Para usar una cuenta real, seguir la sección siguiente y reconstruir la imagen:
+## Publicar en Vercel
 
-```bash
-docker compose up -d --build
-```
+1. Importar el repositorio en Vercel con **Framework Preset: Vite**, **Build Command: `npm run build`**, **Output Directory: `dist`**.
+2. En **Settings → Environment Variables**, agregar `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` para **Production** como variables de tipo **Secret**. No usar el prefijo `VITE_`: esas variables se incluirían en el JavaScript del navegador.
+3. Desplegar o volver a desplegar. Las funciones de Vercel usan las variables solo en el servidor. Borrar las variables antiguas `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` y `VITE_SUPABASE_ANON_KEY` del proyecto Vercel.
+4. En Supabase, actualizar **Site URL** y **Redirect URLs** con el dominio publicado. Si el sitio ya estaba publicado, abrirlo de nuevo después del despliegue para que la versión nueva retire el service worker anterior.
 
-Vite incluye estas variables durante el build, por lo que cambiar `.env` o el código requiere reconstruir. Para detenerlo: `docker compose down`. Si el puerto 3000 está ocupado, agregar `PORT=3001` al archivo `.env` y abrir `http://localhost:3001`.
+La sesión se guarda en una cookie HttpOnly, Secure en HTTPS y SameSite=Strict; la URL y la clave de Supabase no van en el bundle. Los enlaces de confirmación y recuperación traen tokens transitorios en la URL; la web los entrega a la función y los borra de la barra. La contraseña pasa por la función para autenticar, y el cifrado de la caja ocurre en el navegador antes de sincronizar. Por eso la función podría conocer la contraseña durante el inicio de sesión: el cifrado no debe describirse como inaccesible para quien opera el servidor.
 
-## Configurar Supabase para usar tu cuenta
-
-1. En [Supabase](https://supabase.com/dashboard), crear un proyecto nuevo y esperar a que termine la preparación.
-2. En el proyecto, abrir **Connect** y copiar **Project URL** y **Publishable key** (`sb_publishable_...`). No copiar la clave secreta.
-3. En **SQL Editor → New query**, pegar el contenido completo de [`supabase/schema.sql`](supabase/schema.sql) y ejecutar **Run**. Esto crea la caja cifrada y permite que cada usuario acceda solo a su fila.
-4. En **Authentication → URL Configuration**, poner `http://localhost:3000` como **Site URL** mientras probás con Docker y agregar `http://localhost:3000/**` a **Redirect URLs**. Cuando publiques en Vercel, poner la URL de producción como Site URL y agregar `https://TU_DOMINIO/**` a Redirect URLs; mantener `localhost` para desarrollo. El enlace de recuperación vuelve a `/?recovery=1` en el mismo dominio desde donde se solicitó.
-5. Crear un archivo `.env` en la raíz del proyecto:
-
-   ```env
-   VITE_SUPABASE_URL=https://TU_PROYECTO.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_TU_CLAVE
-   ```
-
-6. Ejecutar `docker compose up -d --build`, abrir `http://localhost:3000`, elegir **Crear cuenta**, confirmar el correo y después iniciar sesión.
-
-El correo incluido de Supabase solo envía confirmaciones y enlaces de recuperación a miembros de la organización. Para probar con otro correo, configurá **Authentication → SMTP** con un proveedor propio. Desactivar temporalmente **Confirm Email** en **Authentication → Sign In / Providers → Email** también permite probar el registro, pero volvé a activarlo antes de publicar la app para otras personas.
-
-En la pantalla de acceso, **¿Olvidaste tu contraseña?** envía un enlace por correo. Al abrirlo, se puede crear una contraseña nueva para la cuenta. La caja de datos sigue cifrada con la contraseña anterior. La app permite volver a cifrarla si recordás esa contraseña, restaurar un respaldo JSON descargado previamente o, con confirmación explícita, crear una caja vacía. Sin la contraseña anterior ni un respaldo, los datos cifrados no se pueden recuperar. Nunca se sobrescribe la caja antigua automáticamente durante el restablecimiento.
-
-## Funciones
-
-- Presupuestos independientes en UYU, USD y EUR, fijos o basados en los ingresos de cada moneda; saldo disponible y gasto diario sugerido por moneda.
-- Gastos, ingresos, ahorro neto e inversiones separados por moneda; categorías, estadísticas, cierre mensual y vista Global con acumulado anual y mes actual. Para una caja de ahorro importada, el ahorro neto suma depósitos y resta retiros.
-- Importación de CSV, XLS, XLSX, OFX y PDF con texto seleccionable. Se elige la moneda de la cuenta como respaldo, se corrigen moneda y categoría por fila en la vista previa, se confirma la importación y se abre automáticamente el mes correspondiente. Los movimientos existentes pueden editarse.
-- Atajo de iPhone para abrir un gasto precargado tras una transacción de Wallet. La guía está en **Importar**.
-- Metas, wishlist, gastos fijos, cuotas, gastos compartidos y recordatorios de pago con fecha de inicio y vencimiento.
-- Consultas locales en castellano sobre los datos del mes. Es un asistente de respuestas guiadas, sin IA externa.
-- Cuenta con correo y contraseña mediante Supabase, cifrado de datos en el navegador, acceso a la copia local sin conexión tras el primer inicio y sincronización al volver la conexión. PIN opcional para bloquear la pantalla abierta.
-
-## Desarrollo
+## Desarrollo sin Docker
 
 ```bash
 npm install
-cp .env.example .env.local
+npm run dev:api
 npm run dev
 ```
 
-Para desarrollo sin Docker, usar `.env.local` con las mismas dos variables de la sección anterior.
+Crear `.env` primero. `dev:api` escucha en el puerto 8080 y Vite envía `/api` a ese puerto. Abrir la URL de Vite. Agregarla también a las Redirect URLs de Supabase si se prueban correos de confirmación o recuperación.
 
-## Vercel
+## Funciones
 
-Importar este directorio en Vercel. Framework preset: **Vite**. Build command: `npm run build`. Output directory: `dist`. Agregar `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` como variables de entorno. Nunca usar `sb_secret_...` ni la clave `service_role` en el frontend. [`vercel.json`](vercel.json) habilita las rutas de la app.
+- Presupuestos separados en UYU, USD y EUR, con saldo restante y gasto diario sugerido.
+- Importación de CSV, XLS, XLSX, OFX y PDF con texto seleccionable. Vista previa para corregir categoría, tipo y moneda. Deduplicación por identificador OFX o huella de fecha, comercio, importe y moneda.
+- Movimientos editables. **Inversión** es una categoría de gasto separada del consumo: aparece en Global y no reduce el presupuesto de gastos. En **Movimientos → Inversión** se puede crear directamente; el lápiz permite reclasificar un movimiento ya importado.
+- Global muestra acumulado del año y mes actual por moneda, con inversión y ahorro neto por separado.
+- Metas, wishlist, cuotas, gastos compartidos, gastos fijos y recordatorios de pago dentro de la web.
+- Registro con nombre opcional, recuperación de contraseña y PIN opcional para bloquear la pantalla abierta.
+- Asistente local de respuestas guiadas; no usa un modelo de IA externo.
 
-La navegación usa rutas como `/configuracion` y `/movimientos`. Vercel y Docker están configurados para servir la app en esas rutas al recargar o abrir un enlace directo.
+## Límites
 
-## Alcance y límites
-
-- El disparador **Transacción** de Atajos existe en iPhone, pero las variables disponibles dependen de iOS, tarjeta y región. Bolsillo abre el formulario; el pago se guarda cuando la persona confirma. Una web no puede leer por sí sola el historial de Apple Pay. FinanceKit requiere una app nativa, autorización de Apple y cuentas elegibles.
-- Los archivos PDF escaneados no tienen texto legible y necesitan OCR. Los formatos bancarios varían; la vista previa permite revisar importes y categorías. Para Itaú se recomienda exportar CSV, XLS o XLSX. El detector de duplicados compara identificador OFX si existe y, si no, fecha, comercio, importe y moneda. Dos compras idénticas del mismo día pueden requerir revisión manual.
-- Los recordatorios y gastos fijos aparecen **dentro de la app** al abrirla. No se envían notificaciones cuando la app está cerrada.
-- La cotización proviene de Frankfurter cuando hay conexión y se muestra como referencia. No se usa para mezclar presupuestos, gastos o ahorros de distintas monedas.
-- La categoría **Inversión** registra el importe invertido aparte: no reduce el presupuesto de gastos ni se cuenta como consumo. Se puede asignar al importar o editar un movimiento. La vista Global muestra el total invertido por moneda; no calcula el valor actual ni las ganancias o pérdidas de las inversiones.
-- El registro acepta nombre y apellido opcionales. Una cuenta existente puede definirlo en Configuración para cambiar el saludo.
-- Los datos sincronizados están cifrados con una clave derivada de la contraseña de la cuenta. Supabase almacena el texto cifrado y aplica RLS por usuario. La contraseña es necesaria para abrir la caja en cada sesión; si se pierde o se cambia sin migrar la caja, los datos no se pueden descifrar. La exportación JSON no está cifrada: guardarla en un lugar privado. El PIN opcional bloquea la pantalla al dejar la app abierta en segundo plano; no reemplaza la contraseña ni el cifrado.
-- La demo local sirve para explorar la interfaz. No persiste ni sincroniza los datos.
+- El disparador **Transacción** de Atajos puede abrir la web con un gasto precargado; las variables disponibles dependen de iOS, tarjeta y región. La web no puede leer por sí sola el historial de Apple Pay.
+- La caja cifrada depende de la contraseña anterior. Si se restablece, hace falta esa contraseña o un respaldo JSON para recuperar los movimientos. El respaldo JSON descargado no está cifrado.
+- La demo es temporal y no sincroniza datos. Los recordatorios aparecen al entrar a la web; no envían notificaciones con la página cerrada.
+- La cotización de Frankfurter es informativa. No mezcla presupuestos de distintas monedas. La inversión registrada representa el importe aportado, no su valor actual ni su ganancia.

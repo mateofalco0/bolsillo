@@ -35,7 +35,8 @@
   .alert-strip{flex-wrap:wrap}
   .alert-strip>button{margin-left:31px}
   .page-heading .btn{font-size:11px;padding:10px 12px}
-  .heading-actions .btn{font-size:0}
+  .heading-actions{flex-wrap:wrap}
+  .heading-actions .btn{font-size:11px}
 }
 
 .budget-mode-info{margin:16px 0;padding:15px;border-radius:10px;background:#f2f8ed;border:1px solid #e2efda}
